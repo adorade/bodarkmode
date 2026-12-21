@@ -6,7 +6,7 @@
  *
  * This source file is subject to the MIT License
  *
- * @version 1.3.0
+ * @version 1.4.0
  * @author Rocket Team
  * @copyright 2025-26 Adorade
  * @license http://opensource.org/licenses/mit-license.php MIT License
@@ -22,7 +22,7 @@ class Bodarkmode extends Module
     {
         $this->name = 'bodarkmode';
         $this->tab = 'administration';
-        $this->version = '1.3.0';
+        $this->version = '1.4.0';
         $this->author = 'Rocket Team';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -38,7 +38,9 @@ class Bodarkmode extends Module
     public function install()
     {
         return parent::install()
-            && $this->registerHook('displayBackOfficeHeader');
+            && $this->registerHook([
+                'actionAdminControllerSetMedia',
+            ]);
     }
 
     public function uninstall()
@@ -47,15 +49,21 @@ class Bodarkmode extends Module
     }
 
     /**
-     * Add the CSS & JavaScript files you want to be loaded in the BO.
+     * Load the CSS & JavaScript files you want to be loaded in the BO.
      */
-    public function hookDisplayBackOfficeHeader()
+    public function hookActionAdminControllerSetMedia()
     {
         // Adds CSS file from a module's directory
-        $this->context->controller->addCSS($this->_path . 'views/css/back.css');
+        $this->context->controller->addCSS(
+            'modules/' . $this->name . '/views/css/back.css'
+        );
 
         // Adds JavaScript file from a module's directory
-        $this->context->controller->addJS($this->_path . 'views/js/darkreader.min.js');
-        $this->context->controller->addJS($this->_path . 'views/js/back.js');
+        $this->context->controller->addJS(
+            'modules/' . $this->name . '/views/js/darkreader.min.js'
+        );
+        $this->context->controller->addJS(
+            'modules/' . $this->name . '/views/js/back.js'
+        );
     }
 }
