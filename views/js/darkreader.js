@@ -1,5 +1,5 @@
 /**
- * Dark Reader v4.9.134
+ * Dark Reader v4.9.135
  * https://darkreader.org/
  */
 
@@ -2368,17 +2368,31 @@
 
     let variablesSheet;
     const registeredColors = new Map();
+    function getVariablesRule() {
+        if (!variablesSheet) {
+            return null;
+        }
+        const rules = variablesSheet.cssRules;
+        for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (rule.selectorText === ":root" && rule.style) {
+                return rule;
+            }
+        }
+        return null;
+    }
     function registerVariablesSheet(sheet) {
         variablesSheet = sheet;
+        const rule = getVariablesRule();
+        if (!rule) {
+            return;
+        }
         const types = ["background", "text", "border"];
         registeredColors.forEach((registered) => {
             types.forEach((type) => {
                 if (registered[type]) {
                     const {variable, value} = registered[type];
-                    variablesSheet?.cssRules[0]?.style.setProperty(
-                        variable,
-                        value
-                    );
+                    rule.style.setProperty(variable, value);
                 }
             });
         });
@@ -2410,9 +2424,7 @@
         }
         const variable = `--darkreader-${type}-${hex.replace("#", "")}`;
         registered[type] = {variable, value};
-        if (variablesSheet?.cssRules[0]?.style) {
-            (variablesSheet?.cssRules[0]).style.setProperty(variable, value);
-        }
+        getVariablesRule()?.style.setProperty(variable, value);
         return getRegisteredVariableValue(type, registered);
     }
     function getColorPalette() {
@@ -3530,7 +3542,7 @@
             lines.push(getModifiedSelectionStyle(theme));
         }
         if (isLayerRuleSupported) {
-            lines.unshift("@layer {");
+            lines.unshift(`@layer darkreader {`);
             lines.push("}");
         }
         return lines.join("\n");
@@ -6266,11 +6278,11 @@
         function overrideValue(
             sourceAttr,
             sourceCSSProp,
+            targetCSSProp,
             modifierCSSProp,
             srcVal,
             cssVal
         ) {
-            const targetCSSProp = modifierCSSProp;
             const cachedStringValue = inlineStringValueCache
                 .get(modifierCSSProp)
                 ?.get(cssVal);
@@ -6416,7 +6428,14 @@
             ) {
                 value = `#${value}`;
             }
-            overrideValue("bgcolor", "", "background-color", attrValue, value);
+            overrideValue(
+                "bgcolor",
+                "",
+                "background-color",
+                "background-color",
+                attrValue,
+                value
+            );
         }
         if (
             (element === document.documentElement ||
@@ -6429,7 +6448,14 @@
                 element.getAttribute("background") ?? ""
             );
             const value = `url("${url}")`;
-            overrideValue("background", "", "background-image", url, value);
+            overrideValue(
+                "background",
+                "",
+                "background-image",
+                "background-image",
+                url,
+                value
+            );
         }
         if (element.hasAttribute("color") && element.rel !== "mask-icon") {
             const attrValue = element.getAttribute("color");
@@ -6443,7 +6469,7 @@
                 const hex = value.startsWith("#") ? value.substring(1) : value;
                 value = `#${hex}00`;
             }
-            overrideValue("color", "", "color", attrValue, value);
+            overrideValue("color", "", "color", "color", attrValue, value);
         }
         if (isSVGElement) {
             if (element.hasAttribute("fill")) {
@@ -6478,6 +6504,7 @@
                             overrideValue(
                                 "fill",
                                 "",
+                                "fill",
                                 isBg ? "background-color" : "color",
                                 value,
                                 value
@@ -6489,7 +6516,14 @@
                             addReadyStateCompleteListener(handleSVGElement);
                         }
                     } else {
-                        overrideValue("fill", "", "color", value, value);
+                        overrideValue(
+                            "fill",
+                            "",
+                            "fill",
+                            "color",
+                            value,
+                            value
+                        );
                     }
                 }
             }
@@ -6498,6 +6532,7 @@
                 overrideValue(
                     "stop-color",
                     "",
+                    "stop-color",
                     "background-color",
                     value,
                     value
@@ -6511,7 +6546,7 @@
                 element instanceof SVGTextElement
                     ? "border-color"
                     : "color";
-            overrideValue("stroke", "", cssProp, value, value);
+            overrideValue("stroke", "", "stroke", cssProp, value, value);
         }
         element.style &&
             iterateCSSDeclarations(element.style, (property, value) => {
@@ -6524,6 +6559,7 @@
                             "style",
                             property,
                             property,
+                            property,
                             value,
                             value
                         );
@@ -6534,12 +6570,26 @@
                     overrides.hasOwnProperty(property) ||
                     (property.startsWith("--") && !normalizedPropList[property])
                 ) {
-                    overrideValue("style", property, property, value, value);
+                    overrideValue(
+                        "style",
+                        property,
+                        property,
+                        property,
+                        value,
+                        value
+                    );
                 } else if (
                     shorthandOverrides[property] &&
                     value.includes("var(")
                 ) {
-                    overrideValue("style", property, property, value, value);
+                    overrideValue(
+                        "style",
+                        property,
+                        property,
+                        property,
+                        value,
+                        value
+                    );
                 } else {
                     const overriddenProp = normalizedPropList[property];
                     if (
@@ -6563,7 +6613,7 @@
             element.style.fill
         ) {
             const value = element.style.getPropertyValue("fill");
-            overrideValue("style", "fill", "color", value, value);
+            overrideValue("style", "fill", "fill", "color", value, value);
         }
         if (element.getAttribute("style")?.includes("--")) {
             variablesStore.addInlineStyleForMatching(element.style);
@@ -7996,6 +8046,27 @@
         currentStyles.forEach(saveStylePosition);
         function handleStyleOperations(root, operations) {
             const {createdStyles, removedStyles, movedStyles} = operations;
+            createdStyles.forEach((s) => {
+                if (removedStyles.has(s)) {
+                    if (s.isConnected) {
+                        removedStyles.delete(s);
+                    } else {
+                        createdStyles.delete(s);
+                    }
+                }
+            });
+            movedStyles.forEach((s) => {
+                if (createdStyles.has(s)) {
+                    createdStyles.delete(s);
+                }
+                if (removedStyles.has(s)) {
+                    if (s.isConnected) {
+                        removedStyles.delete(s);
+                    } else {
+                        movedStyles.delete(s);
+                    }
+                }
+            });
             createdStyles.forEach((s) => saveStylePosition(s));
             movedStyles.forEach((s) => saveStylePosition(s));
             removedStyles.forEach((s) => forgetStylePosition(s));
@@ -8445,6 +8516,19 @@
     function createStaticStyleOverrides() {
         if (!staticStyleInjector) {
             staticStyleInjector = createStaticStyleInjector();
+        }
+        if (isLayerRuleSupported) {
+            const layersStyle = createOrUpdateStyle(
+                "darkreader-layers",
+                document
+            );
+            layersStyle.textContent = "@layer darkreader";
+            if (document.head.firstChild !== layersStyle) {
+                document.head.insertBefore(
+                    layersStyle,
+                    document.head.firstChild
+                );
+            }
         }
         staticStyleInjector.begin();
         staticStyleInjector.inject(
@@ -8930,7 +9014,11 @@
             return;
         }
         const root = chrome.dom.openOrClosedShadowRoot(document.body);
-        if (!root || !root.querySelector('link[href$="/pdf_embedder.css"]')) {
+        if (
+            !root ||
+            (!root.querySelector('link[href$="/pdf_embedder.css"]') &&
+                !root.querySelector('iframe[type="application/pdf"]'))
+        ) {
             return;
         }
         if (isChromium && !isMobile) {
