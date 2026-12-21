@@ -4,7 +4,7 @@
 
 [![version](https://img.shields.io/badge/version-1.3.0-green)][2]
 [![MIT license](https://img.shields.io/github/license/adorade/bodarkmode)][3]
-[![Dark Reader Badge](https://img.shields.io/badge/Dark_Reader-4.9.134-blue?logo=git)][4]
+[![Dark Reader Badge](https://img.shields.io/badge/Dark_Reader-4.9.135-blue?logo=git)][4]
 [![PrestaShop](https://img.shields.io/badge/PrestaShop-8--9-blue?logo=prestashop)][5]
 [![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/adorade/bodarkmode/total)][6]
 
@@ -71,9 +71,9 @@ const DARK_READER_THEME = {
     contrast: 90,
     grayscale: 0,
     sepia: 0,
+    // darkColorScheme: 'Nord',
     darkSchemeBackgroundColor: '#2e3440',
     darkSchemeTextColor: '#eceff4',
-    darkColorScheme: 'Nord',
 };
 ```
 
@@ -84,7 +84,7 @@ Replace `'#2e3440'`, `'#eceff4'`, and `'Nord'` with any of the preset values abo
 For a fully custom look, set:
 
 ```js
-darkColorScheme: 'Custom',
+// darkColorScheme: 'Custom',
 darkSchemeBackgroundColor: '#0b0e14',
 darkSchemeTextColor: '#e6ebf2',
 ```
