@@ -15,9 +15,18 @@ const DARK_READER_THEME = {
     contrast: 90,
     grayscale: 0,
     sepia: 0,
-    darkSchemeBackgroundColor: '#181a1b',
+    // --- darkColorScheme: 'Default',
+    // darkSchemeBackgroundColor: '#181a1b',
+    // darkSchemeTextColor: '#e8e6e3',
+    // --- darkColorScheme: 'Dracula',
+    darkSchemeBackgroundColor: '#282b36',
     darkSchemeTextColor: '#e8e6e3',
-    darkColorScheme: 'Default',
+    // --- darkColorScheme: 'Nord',
+    // darkSchemeBackgroundColor: '#2e3440',
+    // darkSchemeTextColor: '#eceff4',
+    // --- darkColorScheme: 'Custom',
+    // darkSchemeBackgroundColor: '#0b0e14',
+    // darkSchemeTextColor: '#e6ebf2',
 };
 
 // CSS exceptions for charts and canvas elements that need a readable light background.
@@ -27,6 +36,9 @@ const DARK_READER_FIXES = {
     ignoreInlineStyle: ['canvas', 'svg', '.chart', '[class*="chart"]', '[id*="chart"]'],
     ignoreImageAnalysis: ['canvas', 'svg', '.chart', '[class*="chart"]', '[id*="chart"]'],
 };
+
+// Set to true for development mode
+const IS_DEVELOPMENT = false;
 
 // Optimize DarkReader fetch configuration with memoized headers
 const fetchConfig = {
@@ -52,7 +64,7 @@ window.localStorage.getItem(LOCAL_STORAGE_KEY) === 'yes' && enableDarkReader();
         <li class="link-levelone" id="tab-BoDarkMode" data-submenu="1">
             <div class="link bo-darkmode-toggle">
                 <i class="material-icons">brightness_6</i>
-                <span>Toggle Dark Mode</span>
+                <span>Dark Mode</span>
             </div>
         </li>`;
 
@@ -60,7 +72,7 @@ window.localStorage.getItem(LOCAL_STORAGE_KEY) === 'yes' && enableDarkReader();
 
     const updateDarkModeUI = (button, isDarkMode) => {
         button?.classList.toggle('link-active', isDarkMode);
-        console.log('Dark Mode Enabled:', DarkReader.isEnabled());
+        IS_DEVELOPMENT && console.log('Dark Mode Enabled:', DarkReader.isEnabled());
     };
 
     const toggleDarkMode = (button) => {
